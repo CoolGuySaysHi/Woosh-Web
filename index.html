@@ -146,73 +146,109 @@
 
     /* ── Summary box ── */
     #summary-box {
-      background:var(--bg2); border:1px solid var(--border);
-      border-radius:var(--radius); padding:16px 18px;
-      margin-bottom:20px; display:none;
-      animation:resultIn 0.3s cubic-bezier(0.16,1,0.3,1) both;
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, rgba(139,108,247,0.08) 0%, rgba(240,107,189,0.05) 100%);
+      border: 1px solid rgba(139,108,247,0.25);
+      border-radius: var(--radius); padding: 20px 22px;
+      margin-bottom: 20px; display: none;
+      animation: resultIn 0.4s cubic-bezier(0.16,1,0.3,1) both;
     }
+    #summary-box::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background: linear-gradient(90deg, var(--accent), var(--pink), var(--accent));
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
     #summary-box.visible { display:block; }
     #summary-header {
-      display:flex; align-items:center; gap:8px;
-      font-size:11px; font-weight:600; text-transform:uppercase;
-      letter-spacing:0.07em; color:var(--muted); margin-bottom:10px;
+      display:flex; align-items:center; gap:8px; margin-bottom:12px;
     }
-    #summary-header span {
-      background:linear-gradient(135deg,var(--accent),var(--pink));
-      background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    #summary-icon {
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink:0;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      display:flex; align-items:center; justify-content:center;
+      font-size: 12px;
     }
-    #summary-text {
-      font-size:14px; line-height:1.75; color:var(--text);
+    #summary-label {
+      font-size:11px; font-weight:700; text-transform:uppercase;
+      letter-spacing:0.1em; color:var(--muted);
     }
-    #summary-text b { color:#c4b5fd; font-weight:600; }
+    #summary-points {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .summary-point {
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .summary-bullet {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      flex-shrink: 0; margin-top: 8px;
+    }
+    .summary-sentence {
+      font-size: 14px; line-height: 1.7; color: var(--text);
+    }
+    .summary-sentence b { color: #c4b5fd; font-weight: 600; }
     #summary-sources {
-      display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;
+      display:flex; gap:6px; flex-wrap:wrap; margin-top:14px;
+      padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06);
     }
     .summary-source {
+      display: flex; align-items: center; gap: 5px;
       font-size:11px; color:var(--muted); font-family:var(--mono);
       background:rgba(255,255,255,0.04); border:1px solid var(--border);
-      border-radius:6px; padding:3px 8px; text-decoration:none;
+      border-radius:6px; padding:4px 9px; text-decoration:none;
       transition:all 0.15s;
     }
-    .summary-source:hover { color:var(--accent); border-color:rgba(139,108,247,0.3); }
+    .summary-source img { width:12px; height:12px; border-radius:2px; }
+    .summary-source:hover { color:var(--accent); border-color:rgba(139,108,247,0.3); background:rgba(139,108,247,0.08); }
 
     .result-card {
       background:transparent; border-radius:var(--radius);
-      padding:16px; cursor:pointer; transition:background 0.15s;
+      padding:14px 16px; transition:background 0.15s;
       border:1px solid transparent;
-      animation:resultIn 0.3s cubic-bezier(0.16,1,0.3,1) both;
+      animation:resultIn 0.4s cubic-bezier(0.16,1,0.3,1) both;
+      opacity:0;
     }
     .result-card:hover { background:var(--bg2); border-color:var(--border); }
     @keyframes resultIn {
-      from{opacity:0;transform:translateY(8px)}
+      from{opacity:0;transform:translateY(6px)}
       to{opacity:1;transform:none}
     }
-    .result-card:nth-child(1){animation-delay:0.02s}
-    .result-card:nth-child(2){animation-delay:0.04s}
-    .result-card:nth-child(3){animation-delay:0.06s}
-    .result-card:nth-child(4){animation-delay:0.08s}
-    .result-card:nth-child(5){animation-delay:0.10s}
-    .result-card:nth-child(6){animation-delay:0.12s}
-    .result-card:nth-child(7){animation-delay:0.14s}
-    .result-card:nth-child(8){animation-delay:0.16s}
-    .result-card:nth-child(9){animation-delay:0.18s}
-    .result-card:nth-child(10){animation-delay:0.20s}
 
-    .result-url {
-      font-size:12px; color:var(--muted); font-family:var(--mono);
-      margin-bottom:4px; display:flex; align-items:center; gap:6px;
+    .result-domain {
+      display:flex; align-items:center; gap:8px; margin-bottom:5px;
     }
     .result-favicon {
-      width:14px; height:14px; border-radius:3px;
-      background:rgba(255,255,255,0.1);
+      width:16px; height:16px; border-radius:4px; flex-shrink:0;
+      background:rgba(255,255,255,0.08);
+    }
+    .result-domain-text { display:flex; align-items:baseline; gap:0; min-width:0; }
+    .result-host {
+      font-size:12px; color:rgba(238,234,248,0.55);
+      font-family:var(--mono); white-space:nowrap;
+    }
+    .result-path {
+      font-size:11px; color:rgba(238,234,248,0.3);
+      font-family:var(--mono); white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis;
     }
     .result-title {
-      font-size:17px; font-weight:600; color:var(--accent);
-      margin-bottom:5px; line-height:1.3;
+      font-size:17px; font-weight:600; color:#a78bfa;
+      margin-bottom:4px; line-height:1.35;
       text-decoration:none; display:block;
+      transition:color 0.15s;
     }
-    .result-title:hover { text-decoration:underline; text-underline-offset:3px; }
-    .result-snippet { font-size:14px; color:var(--muted); line-height:1.6; }
+    .result-title:hover { color:var(--pink); }
+    .result-snippet {
+      font-size:13px; color:rgba(238,234,248,0.6);
+      line-height:1.65; display:-webkit-box;
+      -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    }
+    mark {
+      background:rgba(139,108,247,0.2); color:#c4b5fd;
+      border-radius:3px; padding:0 2px; font-weight:500;
+    }
 
     /* ── AI Sidebar ── */
     #ai-sidebar {
@@ -413,8 +449,11 @@
           <div id="loading"><div class="spinner"></div><div class="loading-text">Searching…</div></div>
           <div id="no-results">No results found. Try a different search.</div>
           <div id="summary-box">
-            <div id="summary-header"><span>◆</span> Quick summary</div>
-            <div id="summary-text"></div>
+            <div id="summary-header">
+              <div id="summary-icon">◆</div>
+              <div id="summary-label">Quick summary</div>
+            </div>
+            <div id="summary-points"></div>
             <div id="summary-sources"></div>
           </div>
           <div id="results-list"></div>
@@ -620,74 +659,106 @@
       meta.textContent = `${results.length} results for "${q}"`;
       list.appendChild(meta);
 
-      results.forEach(r => {
+      const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+      function highlight(text) {
+        let out = esc(text);
+        for (const w of qWords) {
+          out = out.replace(new RegExp(`\\b(${w})\\b`, 'gi'), '<mark>$1</mark>');
+        }
+        return out;
+      }
+
+      results.forEach((r, idx) => {
         const card = document.createElement('div');
         card.className = 'result-card';
-        const domain = (() => { try { return new URL(r.url).hostname; } catch(e) { return r.displayUrl; } })();
+        card.style.animationDelay = `${idx * 0.03}s`;
+
+        let domain = '', cleanPath = '';
+        try {
+          const u = new URL(r.url);
+          domain = u.hostname.replace(/^www\./, '');
+          cleanPath = u.pathname.length > 1
+            ? u.pathname.replace(/\/$/, '').replace(/\//g, ' › ').slice(0, 50)
+            : '';
+        } catch(e) {
+          domain = (r.displayUrl || r.url || '').replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+        }
+
         card.innerHTML = `
-          <div class="result-url">
-            <img class="result-favicon" src="https://www.google.com/s2/favicons?domain=${domain}&sz=16" onerror="this.style.display='none'"/>
-            ${esc(r.displayUrl || domain)}
+          <div class="result-domain">
+            <img class="result-favicon" src="https://www.google.com/s2/favicons?domain=${esc(domain)}&sz=32"
+              onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23333%22/></svg>'"/>
+            <div class="result-domain-text">
+              <span class="result-host">${esc(domain)}</span>
+              ${cleanPath ? `<span class="result-path"> › ${esc(cleanPath)}</span>` : ''}
+            </div>
           </div>
           <a class="result-title" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>
-          <div class="result-snippet">${esc(r.snippet)}</div>`;
+          ${r.snippet ? `<div class="result-snippet">${highlight(r.snippet)}</div>` : ''}`;
+
         list.appendChild(card);
       });
 
-      // Generate summary from snippets
       buildSummary(results, q);
     }
 
     function buildSummary(results, q) {
-      // Collect all snippet sentences that are meaningful
       const sentences = [];
       const seenText = new Set();
+      const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 3);
 
-      for (const r of results.slice(0, 6)) {
+      for (const r of results.slice(0, 7)) {
         if (!r.snippet) continue;
-        // Split on sentence boundaries
-        const parts = r.snippet.split(/(?<=[.!?])\s+(?=[A-Z])/);
+        // Clean the snippet — remove citation markers, URLs baked in, nav text
+        const cleaned = r.snippet
+          .replace(/\[\d+\]/g, '')           // [1] [2] etc
+          .replace(/https?:\/\/\S+/g, '')    // bare URLs
+          .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b.*?\d{4}/g, '') // dates
+          .replace(/\s{2,}/g, ' ').trim();
+
+        // Split into sentences
+        const parts = cleaned.split(/(?<=[.!?])\s+(?=[A-Z"'])/);
         for (const s of parts) {
-          const clean = s.trim();
-          // Filter: must be a real sentence (15+ chars, not just a date/number/url)
-          if (clean.length < 20) continue;
-          if (/^[\d\s\-\/,.]+$/.test(clean)) continue;
-          if (clean.startsWith('http')) continue;
-          // Dedupe similar sentences
-          const key = clean.toLowerCase().slice(0, 40);
+          const clean = s.trim().replace(/\.$/, '').trim();
+          if (clean.length < 25 || clean.length > 200) continue;
+          if (/^(see|read|click|visit|learn|find|get|buy|shop|sign|log|subscribe)/i.test(clean)) continue;
+          if (/^[\d\s\-\/,.:|]+$/.test(clean)) continue;
+          // Dedupe by first 50 chars
+          const key = clean.toLowerCase().slice(0, 50);
           if (seenText.has(key)) continue;
           seenText.add(key);
-          sentences.push({ text: clean, source: r });
+          // Score by query word matches
+          const lower = clean.toLowerCase();
+          const score = qWords.reduce((n, w) => n + (lower.includes(w) ? 2 : 0), 0)
+                      + (lower.includes(q.toLowerCase()) ? 3 : 0);
+          sentences.push({ text: clean, source: r, score });
         }
       }
 
-      if (sentences.length < 2) return; // not enough to make a useful summary
+      if (sentences.length < 2) return;
 
-      // Score sentences: prefer those containing query words
-      const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 3);
-      const scored = sentences.map(s => {
-        const lower = s.text.toLowerCase();
-        const score = qWords.reduce((n, w) => n + (lower.includes(w) ? 1 : 0), 0);
-        return { ...s, score };
-      }).sort((a, b) => b.score - a.score);
+      // Sort by relevance, take top 3
+      const top = sentences.sort((a,b) => b.score - a.score).slice(0, 3);
 
-      // Take top 3 most relevant sentences
-      const top = scored.slice(0, 3);
-
-      // Bold any query words in the text
-      function highlightQuery(text) {
+      function highlight(text) {
         let out = esc(text);
         for (const w of qWords) {
-          const re = new RegExp(`\\b(${w})\\b`, 'gi');
+          if (w.length < 4) continue;
+          const re = new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
           out = out.replace(re, '<b>$1</b>');
         }
         return out;
       }
 
-      const summaryText = document.getElementById('summary-text');
-      summaryText.innerHTML = top.map(s => `<p style="margin-bottom:6px">${highlightQuery(s.text)}</p>`).join('');
+      // Render bullet points
+      const points = document.getElementById('summary-points');
+      points.innerHTML = top.map(s => `
+        <div class="summary-point">
+          <div class="summary-bullet"></div>
+          <div class="summary-sentence">${highlight(s.text)}.</div>
+        </div>`).join('');
 
-      // Source chips — deduplicated domains
+      // Source chips with favicons
       const sources = document.getElementById('summary-sources');
       sources.innerHTML = '';
       const seen = new Set();
@@ -699,9 +770,8 @@
           const a = document.createElement('a');
           a.className = 'summary-source';
           a.href = s.source.url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          a.textContent = domain;
+          a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${domain}&sz=16" onerror="this.style.display='none'"/>${esc(domain)}`;
           sources.appendChild(a);
         } catch(e) {}
       }
