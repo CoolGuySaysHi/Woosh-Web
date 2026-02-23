@@ -12,8 +12,9 @@ exports.handler = async (event) => {
   let body = {};
   try { body = JSON.parse(event.body || '{}'); } catch(e) { return json(400, { error: 'Invalid JSON' }); }
 
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) return json(500, { error: 'Server missing OPENAI_API_KEY. Set env var in Netlify.' });
+  // Use GROQ API key (set GROQ_API_KEY in Netlify site env)
+  const key = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
+  if (!key) return json(500, { error: 'Server missing GROQ_API_KEY. Set env var in Netlify.' });
 
   const payload = {
     model: body.model || 'gpt-3.5-turbo',
@@ -36,8 +37,8 @@ function openaiRequest(payload, key) {
   return new Promise((resolve, reject) => {
     const data = JSON.stringify(payload);
     const options = {
-      hostname: 'api.openai.com',
-      path: '/v1/chat/completions',
+      hostname: 'api.groq.com',
+      path: '/openai/v1/chat/completions',
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${key}`,

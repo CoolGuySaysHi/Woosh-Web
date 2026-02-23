@@ -798,10 +798,15 @@
         };
       }
 
-      // Try server-side AI summary (uses server proxy /ai). If server not configured, keep the fallback paragraph.
+      // Try server-side AI summary (uses server proxy /ai). If server fails, restore fallback paragraph.
+      const fallbackPreviewHtml = highlightWords(esc(preview));
+      const fallbackHasRest = Boolean(rest);
+      const fallbackRestHtml = rest ? highlightWords(esc(rest)) : '';
       try {
         const context = snippets.map(r => `${r.title}: ${cleanText(r.snippet)}`).join('\n');
         document.getElementById('summary-text').innerHTML = '<em style="color:var(--muted)">Summarising…</em>';
+        // hide the toggle while summarising
+        document.getElementById('summary-toggle').style.display = 'none';
         const res = await fetch('/ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -820,9 +825,29 @@
           document.getElementById('summary-text').innerHTML = esc(aiText).replace(/\n\n/g, '<br><br>');
           document.getElementById('summary-toggle').style.display = 'none';
           document.getElementById('summary-more').style.display = 'none';
+        } else {
+          // AI returned nothing useful — restore fallback
+          document.getElementById('summary-text').innerHTML = fallbackPreviewHtml;
+          if (fallbackHasRest) {
+            document.getElementById('summary-extra').innerHTML = fallbackRestHtml;
+            document.getElementById('summary-toggle').style.display = 'block';
+            document.getElementById('summary-more').style.display = 'none';
+          } else {
+            document.getElementById('summary-toggle').style.display = 'none';
+            document.getElementById('summary-more').style.display = 'none';
+          }
         }
       } catch (e) {
-        // server not available or failed — keep fallback
+        // server not available or failed — restore fallback content
+        document.getElementById('summary-text').innerHTML = fallbackPreviewHtml;
+        if (fallbackHasRest) {
+          document.getElementById('summary-extra').innerHTML = fallbackRestHtml;
+          document.getElementById('summary-toggle').style.display = 'block';
+          document.getElementById('summary-more').style.display = 'none';
+        } else {
+          document.getElementById('summary-toggle').style.display = 'none';
+          document.getElementById('summary-more').style.display = 'none';
+        }
       }
     }
 
