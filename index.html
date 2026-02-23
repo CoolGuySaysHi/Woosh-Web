@@ -705,127 +705,124 @@
 
     async function buildSummary(results, q) {
       const snippets = results.slice(0, 6).filter(r => r.snippet);
-      if (snippets.length < 1) return;
+      if (!snippets.length) return;
 
-      // Clean snippets — strip citation markers, nav junk, bare URLs
-      function cleanSnippet(text) {
-        return text
-          .replace(/\[\d+\]/g, '')
-          .replace(/https?:\/\/\S+/g, '')
-          .replace(/\.\.\./g, '')
-          .replace(/\s{2,}/g, ' ')
-          .trim();
+      function cleanText(t) {
+        return (t||'')
+          .replace(/\[\d+\]/g, '').replace(/https?:\/\/\S+/g, '')
+          .replace(/\s{2,}/g, ' ').trim();
       }
 
-      // Extract good sentences from snippets
-      function extractSentences(results) {
+      // Build a single clean paragraph from the best snippet sentences
+      function buildFallbackParagraph() {
+        const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 2);
         const seen = new Set();
-        const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 3);
-        const out = [];
-        for (const r of results) {
-          const cleaned = cleanSnippet(r.snippet);
-          const parts = cleaned.split(/(?<=[.!?])\s+(?=[A-Z"'])/);
-          for (const s of parts) {
-            const t = s.trim().replace(/\.$/, '');
-            if (t.length < 30 || t.length > 250) continue;
-            if (/^(see|read|click|visit|learn|find|get|buy|shop|sign|log|subscribe)/i.test(t)) continue;
-            if (/^[\d\s\-\/,.:|]+$/.test(t)) continue;
-            const key = t.toLowerCase().slice(0, 50);
+        const good = [];
+
+        for (const r of snippets) {
+          const cleaned = cleanText(r.snippet);
+          // Split on sentence boundaries
+          const sentences = cleaned.match(/[^.!?]+[.!?]+/g) || [cleaned];
+          for (const s of sentences) {
+            const t = s.trim();
+            if (t.length < 25) continue;
+            // Skip nav/CTA sentences
+            if (/^(see also|read more|click|visit|learn more|find out|sign up|log in|subscribe|related)/i.test(t)) continue;
+            const key = t.toLowerCase().slice(0, 45);
             if (seen.has(key)) continue;
             seen.add(key);
             const score = qWords.reduce((n, w) => n + (t.toLowerCase().includes(w) ? 1 : 0), 0);
-            out.push({ text: t, source: r, score });
+            good.push({ text: t, score, source: r });
           }
         }
-        return out.sort((a, b) => b.score - a.score);
-      }
 
-      function highlight(text) {
-        const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 3);
-        let out = esc(text);
-        for (const w of qWords) {
-          const re = new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
-          out = out.replace(re, '<b>$1</b>');
+        // Sort by relevance, take best sentences
+        good.sort((a, b) => b.score - a.score);
+
+        // If we got nothing useful, just use the raw first snippet
+        if (!good.length) {
+          return { preview: cleanText(snippets[0].snippet), rest: '' };
         }
-        return out;
+
+        const preview = good.slice(0, 2).map(s => s.text).join(' ');
+        const rest = good.slice(2, 5).map(s => s.text).join(' ');
+        return { preview, rest, sources: good };
       }
 
-function renderFallback(sentences) {
-  const top = sentences.slice(0, 2);
-  const rest = sentences.slice(2, 5);
-  document.getElementById('summary-text').innerHTML =
-    top.map(s => `<p style="margin-bottom:6px">${highlight(s.text)}.</p>`).join('');
-  if (rest.length) {
-    document.getElementById('summary-extra').innerHTML =
-      rest.map(s => `<p style="margin-bottom:6px">${highlight(s.text)}.</p>`).join('');
-    document.getElementById('summary-more').style.display = 'none';
-    document.getElementById('summary-toggle').style.display = 'block';
-    document.getElementById('summary-toggle').textContent = 'Show more ▾';
-    document.getElementById('summary-toggle').onclick = function() {
-      const more = document.getElementById('summary-more');
-      const expanded = more.style.display === 'block';
-      more.style.display = expanded ? 'none' : 'block';
-      this.textContent = expanded ? 'Show more ▾' : 'Show less ▴';
-    };
-  }
-}
+      function highlightWords(html) {
+        const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+        for (const w of qWords) {
+          const re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+          html = html.replace(re, '<b>$1</b>');
+        }
+        return html;
+      }
 
-function renderSources(sentences) {
-  const sources = document.getElementById('summary-sources');
-  sources.innerHTML = '';
-  const seen = new Set();
-  for (const s of sentences.slice(0, 4)) {
-    try {
-      const domain = new URL(s.source.url).hostname.replace('www.','');
-      if (seen.has(domain)) continue;
-      seen.add(domain);
-      const a = document.createElement('a');
-      a.className = 'summary-source';
-      a.href = s.source.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${esc(domain)}&sz=16" onerror="this.style.display='none'"/>${esc(domain)}`;
-      sources.appendChild(a);
-    } catch(e) {}
-  }
-}
+      function renderSources(sentences) {
+        const wrap = document.getElementById('summary-sources');
+        wrap.innerHTML = '';
+        const seen = new Set();
+        const pool = sentences || snippets.map(r => ({ source: r }));
+        for (const s of pool.slice(0, 4)) {
+          const r = s.source || s;
+          try {
+            const domain = new URL(r.url).hostname.replace('www.', '');
+            if (seen.has(domain)) continue;
+            seen.add(domain);
+            const a = document.createElement('a');
+            a.className = 'summary-source';
+            a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            a.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${domain}&sz=16" onerror="this.style.display='none'"/>${domain}`;
+            wrap.appendChild(a);
+          } catch(e) {}
+        }
+      }
 
-const sentences = extractSentences(snippets);
-if (sentences.length < 1) return;
-
+      // Show box immediately with fallback content
+      const { preview, rest, sources } = buildFallbackParagraph();
+      document.getElementById('summary-text').innerHTML = highlightWords(esc(preview));
       document.getElementById('summary-box').classList.add('visible');
-renderSources(sentences);
+      renderSources(sources || []);
 
-// Try Groq AI summary if key is available
-if (groqKey) {
-  document.getElementById('summary-text').innerHTML =
-    '<span style="color:var(--muted);font-size:13px">Generating overview…</span>';
-  try {
-    const context = snippets.map(r => `${r.title}: ${cleanSnippet(r.snippet)}`).join('\n');
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      if (rest) {
+        document.getElementById('summary-extra').innerHTML = highlightWords(esc(rest));
+        document.getElementById('summary-toggle').style.display = 'block';
+        document.getElementById('summary-toggle').onclick = function() {
+          const more = document.getElementById('summary-more');
+          const open = more.style.display === 'block';
+          more.style.display = open ? 'none' : 'block';
+          this.textContent = open ? 'Show more ▾' : 'Show less ▴';
+        };
+      }
+
+      // If Groq key set, upgrade with AI summary
+      if (groqKey) {
+        try {
+          const context = snippets.map(r => `${r.title}: ${cleanText(r.snippet)}`).join('\n');
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          max_tokens: 180,
-          messages: [
-            { role: 'system', content: 'Write a 2-3 sentence factual overview answering the query based on the search results. Be direct. No intro phrases like "Based on". No bullet points. Plain prose only.' },
-            { role: 'user', content: `Query: "${q}"\n\nSearch results:\n${context}` }
-          ]
-        })
-      });
-      const data = await res.json();
-      const text = data.choices?.[0]?.message?.content?.trim();
-      if (text) {
-        document.getElementById('summary-text').innerHTML = esc(text)
-          .replace(/\n\n/g, '</p><p style="margin-top:8px">').replace(/^/, '<p>').replace(/$/, '</p>');
-        document.getElementById('summary-toggle').style.display = 'none';
-        return;
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              max_tokens: 200,
+              messages: [
+                { role: 'system', content: 'Write 2-3 sentences directly answering the query. No intro phrases. No bullet points. Factual prose only.' },
+                { role: 'user', content: 'Query: "' + q + '"\n\n' + context }
+              ]
+            })
+          });
+          const data = await res.json();
+          const aiText = data.choices?.[0]?.message?.content?.trim();
+          if (aiText && aiText.length > 20) {
+            // Replace fallback with AI text
+            document.getElementById('summary-text').innerHTML = esc(aiText).replace(/\n\n/g, '<br><br>');
+            document.getElementById('summary-toggle').style.display = 'none';
+            document.getElementById('summary-more').style.display = 'none';
+          }
+        } catch(e) { /* keep fallback */ }
       }
-    } catch(e) { /* fall through to text extraction */ }
-  }
+    }
 
-  // Fallback: use extracted sentences
-  renderFallback(sentences);
-}
 
 
     function setLoading(on) {
