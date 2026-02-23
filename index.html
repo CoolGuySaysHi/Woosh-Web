@@ -146,62 +146,54 @@
 
     /* ── Summary box ── */
     #summary-box {
-      position: relative; overflow: hidden;
-      background: linear-gradient(135deg, rgba(139,108,247,0.08) 0%, rgba(240,107,189,0.05) 100%);
-      border: 1px solid rgba(139,108,247,0.25);
-      border-radius: var(--radius); padding: 20px 22px;
-      margin-bottom: 20px; display: none;
-      animation: resultIn 0.4s cubic-bezier(0.16,1,0.3,1) both;
+      position:relative; overflow:hidden;
+      background:rgba(139,108,247,0.05);
+      border:1px solid rgba(139,108,247,0.18);
+      border-radius:var(--radius); padding:18px 20px;
+      margin-bottom:20px; display:none;
+      animation:resultIn 0.4s cubic-bezier(0.16,1,0.3,1) both;
     }
     #summary-box::before {
       content:''; position:absolute; top:0; left:0; right:0; height:2px;
-      background: linear-gradient(90deg, var(--accent), var(--pink), var(--accent));
-      background-size: 200% 100%;
-      animation: shimmer 3s linear infinite;
+      background:linear-gradient(90deg, var(--accent), var(--pink));
     }
-    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
     #summary-box.visible { display:block; }
     #summary-header {
-      display:flex; align-items:center; gap:8px; margin-bottom:12px;
+      display:flex; align-items:center; gap:8px; margin-bottom:14px;
+      font-size:13px; font-weight:600; color:var(--text);
     }
-    #summary-icon {
-      width: 22px; height: 22px; border-radius: 6px; flex-shrink:0;
-      background: linear-gradient(135deg, var(--accent), var(--pink));
-      display:flex; align-items:center; justify-content:center;
-      font-size: 12px;
+    #summary-text {
+      font-size:14px; line-height:1.8; color:rgba(238,234,248,0.9);
     }
-    #summary-label {
-      font-size:11px; font-weight:700; text-transform:uppercase;
-      letter-spacing:0.1em; color:var(--muted);
+    #summary-text b { color:#c4b5fd; font-weight:600; }
+    #summary-extra {
+      font-size:14px; line-height:1.8; color:rgba(238,234,248,0.9);
+      margin-top:10px; padding-top:10px;
+      border-top:1px solid rgba(255,255,255,0.06);
     }
-    #summary-points {
-      display: flex; flex-direction: column; gap: 8px;
+    #summary-extra b { color:#c4b5fd; font-weight:600; }
+    #summary-toggle {
+      margin-top:14px; width:100%;
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+      border-radius:50px; padding:10px; color:var(--muted);
+      font-family:var(--font); font-size:13px; cursor:pointer;
+      transition:all 0.15s;
     }
-    .summary-point {
-      display: flex; gap: 10px; align-items: flex-start;
-    }
-    .summary-bullet {
-      width: 5px; height: 5px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--pink));
-      flex-shrink: 0; margin-top: 8px;
-    }
-    .summary-sentence {
-      font-size: 14px; line-height: 1.7; color: var(--text);
-    }
-    .summary-sentence b { color: #c4b5fd; font-weight: 600; }
+    #summary-toggle:hover { background:rgba(255,255,255,0.08); color:var(--text); }
     #summary-sources {
-      display:flex; gap:6px; flex-wrap:wrap; margin-top:14px;
-      padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06);
+      display:flex; gap:6px; flex-wrap:wrap;
+      margin-top:14px; padding-top:12px;
+      border-top:1px solid rgba(255,255,255,0.06);
     }
     .summary-source {
-      display: flex; align-items: center; gap: 5px;
-      font-size:11px; color:var(--muted); font-family:var(--mono);
-      background:rgba(255,255,255,0.04); border:1px solid var(--border);
-      border-radius:6px; padding:4px 9px; text-decoration:none;
+      display:flex; align-items:center; gap:5px;
+      font-size:12px; color:rgba(238,234,248,0.5);
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+      border-radius:20px; padding:4px 10px; text-decoration:none;
       transition:all 0.15s;
     }
     .summary-source img { width:12px; height:12px; border-radius:2px; }
-    .summary-source:hover { color:var(--accent); border-color:rgba(139,108,247,0.3); background:rgba(139,108,247,0.08); }
+    .summary-source:hover { color:var(--accent); border-color:rgba(139,108,247,0.3); }
 
     .result-card {
       background:transparent; border-radius:var(--radius);
@@ -450,10 +442,19 @@
           <div id="no-results">No results found. Try a different search.</div>
           <div id="summary-box">
             <div id="summary-header">
-              <div id="summary-icon">◆</div>
-              <div id="summary-label">Quick summary</div>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0">
+                <path d="M8 1L9.8 6.2L15 8L9.8 9.8L8 15L6.2 9.8L1 8L6.2 6.2L8 1Z" fill="url(#sg)"/>
+                <defs><linearGradient id="sg" x1="0" y1="0" x2="16" y2="16"><stop stop-color="#8b6cf7"/><stop offset="1" stop-color="#f06bbd"/></linearGradient></defs>
+              </svg>
+              <span>AI Overview</span>
             </div>
-            <div id="summary-points"></div>
+            <div id="summary-body">
+              <div id="summary-text"></div>
+              <div id="summary-more" style="display:none">
+                <div id="summary-extra"></div>
+              </div>
+              <button id="summary-toggle" style="display:none">Show more ▾</button>
+            </div>
             <div id="summary-sources"></div>
           </div>
           <div id="results-list"></div>
@@ -702,82 +703,130 @@
       buildSummary(results, q);
     }
 
-    function buildSummary(results, q) {
-      const sentences = [];
-      const seenText = new Set();
-      const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+    async function buildSummary(results, q) {
+      const snippets = results.slice(0, 6).filter(r => r.snippet);
+      if (snippets.length < 1) return;
 
-      for (const r of results.slice(0, 7)) {
-        if (!r.snippet) continue;
-        // Clean the snippet — remove citation markers, URLs baked in, nav text
-        const cleaned = r.snippet
-          .replace(/\[\d+\]/g, '')           // [1] [2] etc
-          .replace(/https?:\/\/\S+/g, '')    // bare URLs
-          .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b.*?\d{4}/g, '') // dates
-          .replace(/\s{2,}/g, ' ').trim();
-
-        // Split into sentences
-        const parts = cleaned.split(/(?<=[.!?])\s+(?=[A-Z"'])/);
-        for (const s of parts) {
-          const clean = s.trim().replace(/\.$/, '').trim();
-          if (clean.length < 25 || clean.length > 200) continue;
-          if (/^(see|read|click|visit|learn|find|get|buy|shop|sign|log|subscribe)/i.test(clean)) continue;
-          if (/^[\d\s\-\/,.:|]+$/.test(clean)) continue;
-          // Dedupe by first 50 chars
-          const key = clean.toLowerCase().slice(0, 50);
-          if (seenText.has(key)) continue;
-          seenText.add(key);
-          // Score by query word matches
-          const lower = clean.toLowerCase();
-          const score = qWords.reduce((n, w) => n + (lower.includes(w) ? 2 : 0), 0)
-                      + (lower.includes(q.toLowerCase()) ? 3 : 0);
-          sentences.push({ text: clean, source: r, score });
-        }
+      // Clean snippets — strip citation markers, nav junk, bare URLs
+      function cleanSnippet(text) {
+        return text
+          .replace(/\[\d+\]/g, '')
+          .replace(/https?:\/\/\S+/g, '')
+          .replace(/\.\.\./g, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
       }
 
-      if (sentences.length < 2) return;
-
-      // Sort by relevance, take top 3
-      const top = sentences.sort((a,b) => b.score - a.score).slice(0, 3);
+      // Extract good sentences from snippets
+      function extractSentences(results) {
+        const seen = new Set();
+        const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+        const out = [];
+        for (const r of results) {
+          const cleaned = cleanSnippet(r.snippet);
+          const parts = cleaned.split(/(?<=[.!?])\s+(?=[A-Z"'])/);
+          for (const s of parts) {
+            const t = s.trim().replace(/\.$/, '');
+            if (t.length < 30 || t.length > 250) continue;
+            if (/^(see|read|click|visit|learn|find|get|buy|shop|sign|log|subscribe)/i.test(t)) continue;
+            if (/^[\d\s\-\/,.:|]+$/.test(t)) continue;
+            const key = t.toLowerCase().slice(0, 50);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const score = qWords.reduce((n, w) => n + (t.toLowerCase().includes(w) ? 1 : 0), 0);
+            out.push({ text: t, source: r, score });
+          }
+        }
+        return out.sort((a, b) => b.score - a.score);
+      }
 
       function highlight(text) {
+        const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length > 3);
         let out = esc(text);
         for (const w of qWords) {
-          if (w.length < 4) continue;
           const re = new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
           out = out.replace(re, '<b>$1</b>');
         }
         return out;
       }
 
-      // Render bullet points
-      const points = document.getElementById('summary-points');
-      points.innerHTML = top.map(s => `
-        <div class="summary-point">
-          <div class="summary-bullet"></div>
-          <div class="summary-sentence">${highlight(s.text)}.</div>
-        </div>`).join('');
+function renderFallback(sentences) {
+  const top = sentences.slice(0, 2);
+  const rest = sentences.slice(2, 5);
+  document.getElementById('summary-text').innerHTML =
+    top.map(s => `<p style="margin-bottom:6px">${highlight(s.text)}.</p>`).join('');
+  if (rest.length) {
+    document.getElementById('summary-extra').innerHTML =
+      rest.map(s => `<p style="margin-bottom:6px">${highlight(s.text)}.</p>`).join('');
+    document.getElementById('summary-more').style.display = 'none';
+    document.getElementById('summary-toggle').style.display = 'block';
+    document.getElementById('summary-toggle').textContent = 'Show more ▾';
+    document.getElementById('summary-toggle').onclick = function() {
+      const more = document.getElementById('summary-more');
+      const expanded = more.style.display === 'block';
+      more.style.display = expanded ? 'none' : 'block';
+      this.textContent = expanded ? 'Show more ▾' : 'Show less ▴';
+    };
+  }
+}
 
-      // Source chips with favicons
-      const sources = document.getElementById('summary-sources');
-      sources.innerHTML = '';
-      const seen = new Set();
-      for (const s of top) {
-        try {
-          const domain = new URL(s.source.url).hostname.replace('www.','');
-          if (seen.has(domain)) continue;
-          seen.add(domain);
-          const a = document.createElement('a');
-          a.className = 'summary-source';
-          a.href = s.source.url;
-          a.target = '_blank'; a.rel = 'noopener noreferrer';
-          a.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${domain}&sz=16" onerror="this.style.display='none'"/>${esc(domain)}`;
-          sources.appendChild(a);
-        } catch(e) {}
-      }
+function renderSources(sentences) {
+  const sources = document.getElementById('summary-sources');
+  sources.innerHTML = '';
+  const seen = new Set();
+  for (const s of sentences.slice(0, 4)) {
+    try {
+      const domain = new URL(s.source.url).hostname.replace('www.','');
+      if (seen.has(domain)) continue;
+      seen.add(domain);
+      const a = document.createElement('a');
+      a.className = 'summary-source';
+      a.href = s.source.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${esc(domain)}&sz=16" onerror="this.style.display='none'"/>${esc(domain)}`;
+      sources.appendChild(a);
+    } catch(e) {}
+  }
+}
+
+const sentences = extractSentences(snippets);
+if (sentences.length < 1) return;
 
       document.getElementById('summary-box').classList.add('visible');
-    }
+renderSources(sentences);
+
+// Try Groq AI summary if key is available
+if (groqKey) {
+  document.getElementById('summary-text').innerHTML =
+    '<span style="color:var(--muted);font-size:13px">Generating overview…</span>';
+  try {
+    const context = snippets.map(r => `${r.title}: ${cleanSnippet(r.snippet)}`).join('\n');
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          max_tokens: 180,
+          messages: [
+            { role: 'system', content: 'Write a 2-3 sentence factual overview answering the query based on the search results. Be direct. No intro phrases like "Based on". No bullet points. Plain prose only.' },
+            { role: 'user', content: `Query: "${q}"\n\nSearch results:\n${context}` }
+          ]
+        })
+      });
+      const data = await res.json();
+      const text = data.choices?.[0]?.message?.content?.trim();
+      if (text) {
+        document.getElementById('summary-text').innerHTML = esc(text)
+          .replace(/\n\n/g, '</p><p style="margin-top:8px">').replace(/^/, '<p>').replace(/$/, '</p>');
+        document.getElementById('summary-toggle').style.display = 'none';
+        return;
+      }
+    } catch(e) { /* fall through to text extraction */ }
+  }
+
+  // Fallback: use extracted sentences
+  renderFallback(sentences);
+}
+
 
     function setLoading(on) {
       document.getElementById('loading').classList.toggle('visible', on);
