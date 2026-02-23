@@ -1,6 +1,0 @@
-{
-  "name": "woosh-web",
-  "version": "1.0.0",
-  "description": "Woosh Search Engine",
-  "engines": { "node": ">=18" }
-}
