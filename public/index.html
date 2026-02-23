@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Woosh</title>
-  <meta name="description" content="Woosh — fast, clean, privatesearch"/>
+  <meta name="description" content="Woosh — fast, clean, AI-powered search"/>
   <meta name="theme-color" content="#8b6cf7"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -361,7 +361,7 @@
     <div id="home">
       <div id="home-hero">
         <div id="home-logo">Woosh</div>
-        <div id="home-tagline">Fast. Clean. Private search.</div>
+        <div id="home-tagline">Fast. Clean. AI-powered search.</div>
       </div>
       <div id="home-search-wrap">
         <input id="home-search-box" type="text" placeholder="Search the web…" autocomplete="off" spellcheck="false"/>
@@ -539,7 +539,25 @@
       try {
         const res = await fetch(`/search?q=${encodeURIComponent(q)}`);
         const data = await res.json();
+        console.log('Search response:', JSON.stringify(data).slice(0, 500));
         currentResults = data.results || [];
+
+        // Fallback: use DDG instant API results if web scraping got nothing
+        if (!currentResults.length && data.instant) {
+          const inst = data.instant;
+          if (inst.RelatedTopics?.length) {
+            currentResults = inst.RelatedTopics
+              .filter(t => t.FirstURL && t.Text)
+              .slice(0, 8)
+              .map(t => ({
+                title: t.Text.split(' - ')[0] || t.Text.slice(0, 60),
+                url: t.FirstURL,
+                snippet: t.Text,
+                displayUrl: t.FirstURL
+              }));
+          }
+        }
+
         renderResults(currentResults, q);
         // Build AI context from snippets
         aiContext = `The user searched for "${q}". Here are the top search results:\n\n` +
