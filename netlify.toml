@@ -7,6 +7,11 @@
   to = "/.netlify/functions/search"
   status = 200
 
+[[redirects]]
+  from = "/ai"
+  to = "/.netlify/functions/ai"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

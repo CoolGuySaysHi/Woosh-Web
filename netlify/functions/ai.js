@@ -1,0 +1,75 @@
+const https = require('https');
+
+// Simple server-side proxy to OpenAI Chat Completions.
+// Expects POST JSON: { messages: [ {role, content}, ... ], max_tokens? }
+// Requires OPENAI_API_KEY environment variable set in Netlify.
+
+exports.handler = async (event) => {
+  if (event.httpMethod !== 'POST') {
+    return json(405, { error: 'Method not allowed' });
+  }
+
+  let body = {};
+  try { body = JSON.parse(event.body || '{}'); } catch(e) { return json(400, { error: 'Invalid JSON' }); }
+
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) return json(500, { error: 'Server missing OPENAI_API_KEY. Set env var in Netlify.' });
+
+  const payload = {
+    model: body.model || 'gpt-3.5-turbo',
+    messages: body.messages || [],
+    max_tokens: body.max_tokens || 300,
+    temperature: typeof body.temperature === 'number' ? body.temperature : 0.2,
+  };
+
+  try {
+    const res = await openaiRequest(payload, key);
+    // return the assistant text in a simple shape for the frontend
+    const reply = res?.choices?.[0]?.message?.content || (res?.choices?.[0]?.text) || '';
+    return json(200, { reply, raw: res });
+  } catch (e) {
+    return json(500, { error: e.message || 'Unknown error' });
+  }
+};
+
+function openaiRequest(payload, key) {
+  return new Promise((resolve, reject) => {
+    const data = JSON.stringify(payload);
+    const options = {
+      hostname: 'api.openai.com',
+      path: '/v1/chat/completions',
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(data)
+      }
+    };
+
+    const req = https.request(options, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        try {
+          const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          resolve(parsed);
+        } catch (err) { reject(err); }
+      });
+    });
+    req.on('error', reject);
+    req.write(data);
+    req.end();
+  });
+}
+
+function json(status, body) {
+  return {
+    statusCode: status,
+    headers: {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    },
+    body: JSON.stringify(body)
+  };
+}
