@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Woosh</title>
   <meta name="description" content="Woosh — fast, clean, AI-powered search"/>
-  <meta name="theme-color" content="#8b6cf7"/>
+  <meta name="theme-color" content="#0a0a0f" media="(prefers-color-scheme: dark)"/>
+  <meta name="theme-color" content="#0a0a0f"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
@@ -33,6 +34,27 @@
 
     html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
 
+    /* ── Safe area / notch handling ── */
+    /* Extend bg colour behind notch and home indicator */
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    /* FAB needs to clear the home indicator */
+    #ai-fab {
+      bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    /* Bottom sheet input clears home indicator */
+    #ai-sheet {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    /* Home page top padding for notch */
+    #home {
+      padding-top: calc(40px + env(safe-area-inset-top));
+    }
+
     /* ── Noise overlay ── */
     body::before {
       content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
@@ -56,7 +78,10 @@
       display:flex; align-items:center; justify-content:space-between;
       padding:16px 24px; border-bottom:1px solid var(--border);
       backdrop-filter:blur(20px); position:sticky; top:0; z-index:100;
-      background:rgba(10,10,15,0.8);
+      background:rgba(10,10,15,0.92);
+      /* Extend behind notch on iOS */
+      padding-top: max(16px, env(safe-area-inset-top));
+      margin-top: calc(-1 * env(safe-area-inset-top));
     }
     #logo {
       font-size:22px; font-weight:700; letter-spacing:-0.5px;
@@ -397,10 +422,87 @@
     #ai-key-save:hover { opacity:0.85; }
 
     /* ── Responsive ── */
+    /* ── Mobile AI drawer button ── */
+    #ai-fab {
+      display:none; position:fixed; bottom:20px; right:16px; z-index:300;
+      width:48px; height:48px; border-radius:50%;
+      background:linear-gradient(135deg,var(--accent),var(--pink));
+      border:none; cursor:pointer; box-shadow:0 4px 20px rgba(139,108,247,0.4);
+      font-size:18px; color:white; transition:transform 0.15s;
+    }
+    #ai-fab:active { transform:scale(0.93); }
+
+    /* ── Mobile AI bottom sheet ── */
+    #ai-sheet-backdrop {
+      display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6);
+      z-index:400; backdrop-filter:blur(4px);
+    }
+    #ai-sheet-backdrop.open { display:block; }
+    #ai-sheet {
+      position:fixed; bottom:0; left:0; right:0; z-index:500;
+      background:var(--bg2); border-top:1px solid var(--border);
+      border-radius:20px 20px 0 0;
+      transform:translateY(100%); transition:transform 0.3s cubic-bezier(0.16,1,0.3,1);
+      max-height:80vh; display:flex; flex-direction:column;
+    }
+    #ai-sheet.open { transform:translateY(0); }
+    #ai-sheet-handle {
+      width:36px; height:4px; background:rgba(255,255,255,0.15);
+      border-radius:2px; margin:12px auto 0; flex-shrink:0;
+    }
+
     @media(max-width:768px) {
-      #ai-sidebar { display:none; }
-      #results-layout { padding:16px; }
+      /* Header — fixed at top, full bleed behind status bar */
+      #header {
+        padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+        margin-top: 0;
+        gap:8px;
+      }
+      #logo { font-size:18px; flex-shrink:0; }
+      #header-search { margin:0; }
+      #header-search-box { font-size:14px; padding:9px 14px; }
+      #theme-btn { display:none; }
+
+      /* Home */
+      #home { padding:32px 20px; gap:24px; }
       #home-logo { font-size:52px; letter-spacing:-2px; }
+      #home-tagline { font-size:14px; }
+      #home-search-box { font-size:16px; padding:14px 18px; }
+      #home-suggestions { gap:6px; }
+      .suggestion-pill { font-size:12px; padding:5px 12px; }
+
+      /* Results layout — single column, no sidebar */
+      #results-layout { padding:12px; flex-direction:column; }
+      #ai-sidebar { display:none !important; }
+      #ai-fab { display:flex; align-items:center; justify-content:center; }
+
+      /* Result cards */
+      .result-card { padding:12px; }
+      .result-title { font-size:15px; }
+      .result-snippet { font-size:12px; }
+
+      /* Summary box */
+      #summary-box { padding:14px 16px; margin-bottom:16px; }
+      #summary-text { font-size:13px; }
+
+      /* Theme panel */
+      #theme-panel { right:8px; left:8px; width:auto; }
+
+      /* AI sheet (mobile) */
+      #ai-sheet {
+        display:flex; flex-direction:column;
+      }
+      #ai-sheet .ai-messages-wrap {
+        flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px;
+      }
+      #ai-sheet .ai-chips-wrap {
+        display:flex; gap:6px; padding:8px 12px; flex-wrap:wrap;
+        border-top:1px solid var(--border); flex-shrink:0;
+      }
+      #ai-sheet .ai-input-wrap {
+        display:flex; align-items:center; gap:8px;
+        padding:10px 12px; border-top:1px solid var(--border); flex-shrink:0;
+      }
     }
   </style>
 </head>
@@ -474,7 +576,7 @@
           <div id="ai-messages">
             <div class="ai-msg assistant">
               <div class="ai-msg-label">✦ Woosh AI</div>
-              <div class="ai-msg-bubble">Search for something and I'll help you understand the results, or ask me anything!</div>
+              <div class="ai-msg-bubble">Search for something and I'll summarise the results and answer your questions.</div>
             </div>
           </div>
           <div id="ai-suggestions-bar">
@@ -489,6 +591,39 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Mobile AI FAB -->
+  <button id="ai-fab" aria-label="Open AI assistant">✦</button>
+
+  <!-- Mobile AI bottom sheet -->
+  <div id="ai-sheet-backdrop"></div>
+  <div id="ai-sheet">
+    <div id="ai-sheet-handle"></div>
+    <div id="ai-sheet-header" style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600">
+        <span style="background:linear-gradient(135deg,var(--accent),var(--pink));background-clip:text;-webkit-text-fill-color:transparent">✦</span>
+        AI Assistant
+      </div>
+      <button id="ai-sheet-close" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px">✕</button>
+    </div>
+    <div class="ai-messages-wrap" id="ai-sheet-messages">
+      <div class="ai-msg assistant">
+        <div class="ai-msg-label">✦ Woosh AI</div>
+        <div class="ai-msg-bubble">Search for something and I'll summarise the results and answer your questions.</div>
+      </div>
+    </div>
+    <div class="ai-chips-wrap">
+      <div class="ai-chip" id="chip-summarise-mobile">📝 Summarise</div>
+      <div class="ai-chip" id="chip-key-mobile">🔑 Key facts</div>
+    </div>
+    <div class="ai-input-wrap">
+      <input id="ai-sheet-input" type="text" placeholder="Ask anything…" autocomplete="off"
+        style="flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);font-family:var(--font);font-size:14px;outline:none"/>
+      <button id="ai-sheet-send" style="width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--pink));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
     </div>
   </div>
 
@@ -571,7 +706,6 @@
       localStorage.setItem('woosh-prefs', JSON.stringify({
         theme: activeTheme,
         font: document.getElementById('font-select').value,
-        groqKey: groqKey
       }));
     }
     function loadPrefs() {
@@ -585,14 +719,12 @@
           document.getElementById('font-select').value = p.font;
           document.documentElement.style.setProperty('--font', `'${p.font}', sans-serif`);
         }
-        if (p.groqKey) groqKey = p.groqKey;
       } catch(e) {}
     }
 
     // ── State ─────────────────────────────────────────────────
     let currentResults = [];
     let currentQuery = '';
-    let groqKey = '';
     let aiStreaming = false;
     let aiContext = '';
     let aiConversation = [];
@@ -811,7 +943,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            model: 'gpt-3.5-turbo',
+            model: 'llama-3.3-70b-versatile',
             max_tokens: 220,
             messages: [
               { role: 'system', content: 'Write 2-3 concise sentences answering the user query. No intro phrases, no bullets, factual and neutral.' },
@@ -876,28 +1008,11 @@
       document.getElementById('ai-messages').innerHTML = `
         <div class="ai-msg assistant">
           <div class="ai-msg-label">✦ Woosh AI</div>
-          <div class="ai-msg-bubble">I can see your search results for "<strong>${esc(currentQuery)}</strong>". Ask me anything about them!</div>
+          <div class="ai-msg-bubble">I can see your results for "<strong>${esc(currentQuery)}</strong>". Ask me anything!</div>
         </div>`;
     }
 
-    function getOrShowKeyBanner() {
-      if (groqKey) return true;
-      const msgs = document.getElementById('ai-messages');
-      msgs.innerHTML = `
-        <div id="ai-key-banner">
-          <div>Add your free <strong>Groq API key</strong> to use AI.<br/>Get one free at <a href="https://console.groq.com" target="_blank" style="color:var(--accent)">console.groq.com</a></div>
-          <input id="ai-key-input" type="password" placeholder="gsk_…" spellcheck="false"/>
-          <button id="ai-key-save">Save key</button>
-        </div>`;
-      document.getElementById('ai-key-save').onclick = () => {
-        const k = document.getElementById('ai-key-input').value.trim();
-        if (!k) return;
-        groqKey = k;
-        savePrefs();
-        resetAiSidebar();
-      };
-      return false;
-    }
+    // AI runs server-side via /ai — no client key needed
 
     async function sendAiMessage(text) {
       if (!text.trim() || aiStreaming) return;
@@ -956,6 +1071,87 @@
     document.getElementById('ai-send').onclick = () => sendAiMessage(document.getElementById('ai-input').value);
     document.getElementById('chip-summarise').onclick = () => sendAiMessage('Summarise these search results in a few sentences');
     document.getElementById('chip-key').onclick = () => sendAiMessage('What are the key facts I should know from these results?');
+
+    // ── Mobile AI bottom sheet ────────────────────────────────
+    const aiSheet = document.getElementById('ai-sheet');
+    const aiBackdrop = document.getElementById('ai-sheet-backdrop');
+
+    function openAiSheet() {
+      aiSheet.classList.add('open');
+      aiBackdrop.classList.add('open');
+      document.getElementById('ai-sheet-input').focus();
+    }
+    function closeAiSheet() {
+      aiSheet.classList.remove('open');
+      aiBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('ai-fab').onclick = openAiSheet;
+    document.getElementById('ai-sheet-close').onclick = closeAiSheet;
+    aiBackdrop.onclick = closeAiSheet;
+
+    // Swipe down to close
+    let touchStartY = 0;
+    aiSheet.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive:true });
+    aiSheet.addEventListener('touchend', e => {
+      if (e.changedTouches[0].clientY - touchStartY > 80) closeAiSheet();
+    }, { passive:true });
+
+    // Mobile chip + send buttons use same sendAiMessage but append to sheet messages
+    async function sendAiMessageMobile(text) {
+      if (!text.trim()) return;
+      openAiSheet();
+
+      const msgs = document.getElementById('ai-sheet-messages');
+      const userMsg = document.createElement('div');
+      userMsg.className = 'ai-msg user';
+      userMsg.innerHTML = `<div class="ai-msg-label">You</div><div class="ai-msg-bubble">${esc(text)}</div>`;
+      msgs.appendChild(userMsg);
+      document.getElementById('ai-sheet-input').value = '';
+
+      const aMsg = document.createElement('div');
+      aMsg.className = 'ai-msg assistant';
+      aMsg.innerHTML = `<div class="ai-msg-label">✦ Woosh AI</div><div class="ai-msg-bubble" id="ai-sheet-bubble"><em style="color:var(--muted)">Thinking…</em></div>`;
+      msgs.appendChild(aMsg);
+      msgs.scrollTop = msgs.scrollHeight;
+
+      const bubble = document.getElementById('ai-sheet-bubble');
+      try {
+        const msgs2 = [];
+        if (aiContext) msgs2.push({ role:'system', content:'You are a helpful search assistant. Be concise.' });
+        if (aiContext) msgs2.push({ role:'user', content: aiContext + '\n\n---\n\n' + text });
+        else msgs2.push({ role:'user', content: text });
+        const res = await fetch('/ai', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ messages: msgs2, max_tokens: 600 })
+        });
+        const data = await res.json();
+        const reply = data.reply || data.raw?.choices?.[0]?.message?.content || '';
+        bubble.innerHTML = md(reply || 'Sorry, no response.');
+      } catch(e) {
+        bubble.innerHTML = `<span style="color:#f55d5d">Error: ${esc(e.message)}</span>`;
+      }
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    document.getElementById('ai-sheet-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendAiMessageMobile(e.target.value);
+    });
+    document.getElementById('ai-sheet-send').onclick = () => sendAiMessageMobile(document.getElementById('ai-sheet-input').value);
+    document.getElementById('chip-summarise-mobile').onclick = () => sendAiMessageMobile('Summarise these search results');
+    document.getElementById('chip-key-mobile').onclick = () => sendAiMessageMobile('What are the key facts from these results?');
+
+    // Reset sheet messages on new search
+    const _origResetAi = resetAiSidebar;
+    function resetAiSidebar() {
+      _origResetAi();
+      document.getElementById('ai-sheet-messages').innerHTML = `
+        <div class="ai-msg assistant">
+          <div class="ai-msg-label">✦ Woosh AI</div>
+          <div class="ai-msg-bubble">I can see your results for "<strong>${esc(currentQuery)}</strong>". Ask me anything!</div>
+        </div>`;
+    }
 
     // ── Markdown renderer ─────────────────────────────────────
     function md(text) {

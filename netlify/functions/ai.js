@@ -24,7 +24,7 @@ exports.handler = async (event) => {
   };
 
   try {
-    const res = await openaiRequest(payload, key);
+    const res = await groqRequest(payload, key);
     // return the assistant text in a simple shape for the frontend
     const reply = res?.choices?.[0]?.message?.content || (res?.choices?.[0]?.text) || '';
     return json(200, { reply, raw: res });
@@ -33,7 +33,7 @@ exports.handler = async (event) => {
   }
 };
 
-function openaiRequest(payload, key) {
+function groqRequest(payload, key) {
   return new Promise((resolve, reject) => {
     const data = JSON.stringify(payload);
     const options = {
